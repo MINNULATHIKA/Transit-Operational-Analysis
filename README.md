@@ -91,24 +91,12 @@ Schedule Adherence
 Transit Performance KPIs
 
 ## Pipeline Scheduling
-  Weekly
-│
-├── Batch Processing Job
-│      ├── API_Batch_Data_Upload_Notebook
-│      ├── Auto_Loader_GTFS_Data_Notebook
-│      └── Batch_Data_Cleaning_Notebook
-│
-├── Every 1 Minute
-│      ├── Vehicle_Streaming_API_Source_Notebook
-│      └── Vehicle_Streaming_API_Data_Cleaning_Notebook
-│
-├── Every 1 Minute
-│      ├── Trip_Update_Streaming_API_Source_Notebook
-│      └── Trip_Update_Streaming_API_Cleaning_Notebook
-│
-├── Every 15 Minutes
-│      ├── Weather_API_Data_Notebook
-│      └── Weather_API_Data_Cleaning_Notebook
-│
-└── Continuous
-       └── Gold_Layer_Creation_Notebook
+
+  | Job Name                           | Notebooks Included                                                                             | Schedule                                        | Purpose                                                                                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Batch Processing Job**           | API_Batch_Data_Upload_Notebook → Auto_Loader_GTFS_Data_Notebook → Batch_Data_Cleaning_Notebook | **Weekly**                                      | Downloads the latest GTFS Static data, uploads files to the Volume, ingests them using Auto Loader, and cleans/upserts data into the Silver layer. |
+| **Vehicle Position Streaming Job** | Vehicle_Streaming_API_Source_Notebook → Vehicle_Streaming_API_Data_Cleaning_Notebook           | **Every 1 Minute**                              | Fetches live vehicle positions from the TransLink Vehicle Position API and updates the Silver Vehicle Position table using Delta MERGE.            |
+| **Trip Updates Streaming Job**     | Trip_Update_Streaming_API_Source_Notebook → Trip_Update_Streaming_API_Cleaning_Notebook        | **Every 1 Minute**                              | Retrieves real-time trip delay information from the Trip Updates API, validates the data, and updates the Silver Trip Updates table.               |
+| **Weather Processing Job**         | Weather_API_Data_Notebook → Weather_API_Data_Cleaning_Notebook                                 | **Every 15 Minutes**                            | Retrieves weather information for transit stop locations and updates the Silver Weather table using Delta MERGE.                                   |
+| **Gold Layer Job**                 | Gold_Layer_Creation_Notebook                                                                   | **Continuous / Triggered After Silver Updates** | Builds and refreshes the Gold layer star schema, creating analytical fact and dimension tables for Power BI dashboards.                            |
+
